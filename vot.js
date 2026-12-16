@@ -149,7 +149,7 @@
     if (!pendingClass || !tsToken) return;
     const ok = $('#cf-ok'); ok.disabled = true; ok.textContent = 'Se înregistrează…';
     try {
-      const { data, error } = await sb.functions.invoke('vote', { body: { class_id: pendingClass.id, turnstile_token: tsToken } });
+      const { data, error } = await sb.functions.invoke('super-responder', { body: { class_id: pendingClass.id, turnstile_token: tsToken } });
       if (error) throw error;
       if (data && data.ok) {
         myVote = pendingClass.id; closeM(confirmM);
