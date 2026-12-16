@@ -249,3 +249,42 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
   // Textul de invitație dispare singur după câteva secunde
   setTimeout(hideHint, 9000);
 })();
+
+
+/* ================= EFECTE SONORE UI =================
+   Tonuri scurte generate local; nu pornesc până când vizitatorul interacționează.
+   Pot fi oprite oricând din butonul dedicat. */
+(function uiSounds(){
+  const toggle=document.getElementById('sfx-btn');
+  if(!toggle)return;
+  let enabled=true,ctx=null,last=0;
+  function tone(freq=660,duration=.055,volume=.025){
+    if(!enabled)return;
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    try{
+      ctx=ctx||new AC();
+      if(ctx.state==='suspended')ctx.resume();
+      const now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.type='sine';osc.frequency.setValueAtTime(freq,now);
+      gain.gain.setValueAtTime(.0001,now);
+      gain.gain.exponentialRampToValueAtTime(volume,now+.008);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+      osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+duration+.01);
+    }catch(_e){}
+  }
+  toggle.addEventListener('click',()=>{
+    enabled=!enabled;toggle.setAttribute('aria-pressed',String(enabled));
+    toggle.textContent='Efecte sonore: '+(enabled?'pornite':'oprite');
+    if(enabled)tone(740,.09,.03);
+  });
+  document.addEventListener('click',event=>{
+    const target=event.target.closest('button,a,[role="button"]');
+    if(!target||target===toggle||target.id==='music-btn')return;
+    const now=Date.now();if(now-last<90)return;last=now;
+    const isVote=target.classList.contains('vote-btn')||/votează|voteaza|confirmă|confirma/i.test(target.textContent||'');
+    tone(isVote?880:620,isVote?.085:.045,isVote?.035:.018);
+  },true);
+  const toast=document.querySelector('.toast');
+  if(toast&&'MutationObserver'in window){new MutationObserver(()=>{if(toast.classList.contains('show')&&/mulțumim|salvat|înregistrat|succes/i.test(toast.textContent||''))tone(988,.13,.035)}).observe(toast,{attributes:true,childList:true,subtree:true});}
+})();
