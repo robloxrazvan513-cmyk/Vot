@@ -163,8 +163,25 @@
         ok.textContent = 'Reîncearcă'; renderTurnstile();
       }
     } catch (e) {
-      $('#cf-error').textContent = 'Eroare de conexiune. Verifică internetul și reîncearcă.';
-      ok.textContent = 'Reîncearcă'; renderTurnstile();
+      console.error('EROARE VOT:', e);
+      let mesaj = e?.message || 'Eroare necunoscută';
+      const raspuns = e?.context;
+      if (raspuns && typeof raspuns.clone === 'function') {
+        try {
+          const detalii = await raspuns.clone().json();
+          mesaj = detalii.message || detalii.error || detalii.code || mesaj;
+          console.error('RĂSPUNS SUPABASE:', detalii);
+        } catch (_) {
+          try {
+            const textRaspuns = await raspuns.clone().text();
+            if (textRaspuns) mesaj = textRaspuns.slice(0, 300);
+          } catch (_) {}
+        }
+        if (raspuns.status) mesaj = 'HTTP ' + raspuns.status + ': ' + mesaj;
+      }
+      $('#cf-error').textContent = 'Eroare: ' + mesaj;
+      ok.textContent = 'Reîncearcă';
+      renderTurnstile();
     }
   };
 
