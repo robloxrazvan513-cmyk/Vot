@@ -4,9 +4,8 @@
 window.CONCURS = {
   SUPABASE_URL: 'https://tnqgefmviderfcvrfqhm.supabase.co',
   SUPABASE_KEY: 'sb_publishable_ndpNxFdvhd8aepFuTvlK8Q_zMX-k7ZF',
-  // Cheie Cloudflare Turnstile de TEST (trece mereu). Înainte de versiunea oficială,
-  // înlocuiește-o cu cheia ta reală (Site Key) din dashboard-ul Cloudflare.
-  TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+  // Cheie publică Cloudflare Turnstile (Site Key).
+  TURNSTILE_SITE_KEY: '0x4AAAAAAGynpHyKolGdU--h',
   // Contul de administrator cu nume de utilizator se autentifică pe adresa <utilizator>@admin.invalid
   ADMIN_DOMAIN: 'admin.invalid',
   BUCKET: 'class-photos'
